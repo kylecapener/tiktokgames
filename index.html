@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TikTok Live Games</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a2a;
+    --border: #2a2a3f;
+    --purple: #9b5de5;
+    --blue: #00b4d8;
+    --pink: #f72585;
+    --text: #f0f0ff;
+    --muted: #7070a0;
+    --glow-purple: 0 0 20px rgba(155, 93, 229, 0.4);
+    --glow-blue: 0 0 20px rgba(0, 180, 216, 0.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    padding: 28px 16px 0;
+  }
+  header h1 {
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, var(--purple), var(--blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  header p {
+    color: var(--muted);
+    font-size: 0.82rem;
+    margin-top: 4px;
+  }
+
+  /* ── TABS ── */
+  .tab-scroll {
+    overflow-x: auto;
+    padding: 20px 12px 0;
+    scrollbar-width: none;
+  }
+  .tab-scroll::-webkit-scrollbar { display: none; }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    width: max-content;
+    margin: 0 auto;
+  }
+
+  .tab-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 16px;
+    border-radius: 40px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    letter-spacing: 0.2px;
+  }
+  .tab-btn:hover {
+    border-color: var(--purple);
+    color: var(--text);
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--purple), var(--blue));
+    border-color: transparent;
+    color: #fff;
+    box-shadow: var(--glow-purple);
+  }
+
+  /* ── MAIN ── */
+  main {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 24px 16px 80px;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px 28px;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    transition: opacity 0.15s;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--purple), var(--blue));
+  }
+
+  .card.flash {
+    animation: cardFlash 0.35s ease;
+  }
+  @keyframes cardFlash {
+    0%   { opacity: 0; transform: translateY(6px) scale(0.99); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .card-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--purple);
+    margin-bottom: 14px;
+  }
+
+  .card-text {
+    font-size: clamp(1.2rem, 3.5vw, 1.65rem);
+    font-weight: 800;
+    line-height: 1.35;
+    color: var(--text);
+  }
+
+  .card-empty {
+    color: var(--muted);
+    font-size: 1rem;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  /* ── WOULD YOU RATHER ── */
+  .wyr-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 6px;
+  }
+  .wyr-divider {
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--pink);
+    text-transform: uppercase;
+    margin: 2px 0;
+  }
+  .wyr-option {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-size: clamp(1rem, 2.8vw, 1.3rem);
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--text);
+  }
+  .wyr-option.a { border-color: var(--purple); }
+  .wyr-option.b { border-color: var(--blue); }
+
+  /* ── TRIVIA ── */
+  .trivia-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .trivia-opt {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    color: var(--text);
+  }
+  .trivia-opt:hover { border-color: var(--blue); color: var(--blue); }
+  .trivia-opt.correct { border-color: #4ade80; background: rgba(74,222,128,0.1); color: #4ade80; }
+  .trivia-opt.wrong   { border-color: var(--pink); background: rgba(247,37,133,0.1); color: var(--pink); }
+  .trivia-opt.disabled { cursor: default; }
+
+  .trivia-letter {
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  .reveal-answer {
+    margin-top: 14px;
+    display: none;
+  }
+  .reveal-answer.show { display: block; }
+  .reveal-answer .ans-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #4ade80;
+    margin-bottom: 4px;
+  }
+  .reveal-answer .ans-text {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #4ade80;
+  }
+
+  /* ── FAMILY FEUD ── */
+  .feud-answers {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .feud-answer {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+    color: var(--text);
+  }
+  .feud-answer .feud-num {
+    font-size: 0.7rem;
+    font-weight: 900;
+    color: var(--muted);
+    min-width: 18px;
+  }
+  .feud-answer .feud-text {
+    flex: 1;
+    filter: blur(6px);
+    user-select: none;
+    transition: filter 0.35s;
+  }
+  .feud-answer.revealed .feud-text { filter: none; }
+  .feud-answer.revealed { border-color: var(--purple); }
+  .feud-input-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .feud-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .feud-input::placeholder { color: var(--muted); }
+  .feud-input:focus { border-color: var(--purple); }
+  .feud-input.feud-wrong {
+    border-color: var(--pink);
+    background: rgba(247,37,133,0.08);
+    animation: feudShake 0.35s ease;
+  }
+  .feud-input.feud-right {
+    border-color: #4ade80;
+    background: rgba(74,222,128,0.08);
+  }
+  @keyframes feudShake {
+    0%,100% { transform: translateX(0); }
+    25%      { transform: translateX(-5px); }
+    75%      { transform: translateX(5px); }
+  }
+  .feud-submit {
+    background: linear-gradient(135deg, var(--purple), var(--blue));
+    border: none;
+    border-radius: 10px;
+    padding: 11px 18px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #fff;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.15s;
+  }
+  .feud-submit:hover { opacity: 0.85; }
+  .feud-strikes {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .feud-strike-label {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-right: 2px;
+  }
+  .feud-strike-dot { font-size: 1rem; line-height: 1; }
+  .feud-reveal-all {
+    margin-top: 12px;
+    width: 100%;
+    padding: 11px;
+    border-radius: 10px;
+    border: 1px solid var(--pink);
+    background: rgba(247,37,133,0.08);
+    color: var(--pink);
+    font-size: 0.88rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: none;
+  }
+  .feud-reveal-all:hover { background: rgba(247,37,133,0.16); }
+  .feud-reveal-all.show { display: block; }
+
+  /* ── BRACKET ── */
+  .bracket-category {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--blue);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    margin-top: 2px;
+  }
+  .bracket-round-label {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 14px 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .bracket-round-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .bracket-matchup {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .bracket-opt {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    line-height: 1.3;
+  }
+  .bracket-opt:not(.br-locked):not(.br-winner):not(.br-loser):not(.br-champion):hover {
+    border-color: var(--purple);
+    background: rgba(155,93,229,0.1);
+  }
+  .bracket-vs {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.6rem;
+    font-weight: 900;
+    color: var(--muted);
+    letter-spacing: 1px;
+    min-width: 22px;
+    flex-shrink: 0;
+  }
+  .br-locked {
+    opacity: 0.35;
+    cursor: default;
+    color: var(--muted);
+  }
+  .br-winner {
+    border-color: #f59e0b;
+    background: rgba(245,158,11,0.12);
+    color: #f59e0b;
+    box-shadow: 0 0 10px rgba(245,158,11,0.2);
+    cursor: default;
+  }
+  .br-loser {
+    opacity: 0.3;
+    cursor: default;
+    text-decoration: line-through;
+  }
+  .br-champion {
+    border-color: #ffd700;
+    background: linear-gradient(135deg, rgba(255,215,0,0.18), rgba(245,158,11,0.12));
+    color: #ffd700;
+    box-shadow: 0 0 18px rgba(255,215,0,0.35);
+    cursor: default;
+  }
+  .champion-banner {
+    text-align: center;
+    padding: 18px 16px;
+    margin-top: 10px;
+    background: linear-gradient(135deg, rgba(255,215,0,0.07), rgba(155,93,229,0.07));
+    border: 1px solid rgba(255,215,0,0.4);
+    border-radius: 14px;
+    animation: champIn 0.5s ease;
+  }
+  @keyframes champIn {
+    0%   { opacity: 0; transform: scale(0.95); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  .champion-crown { font-size: 1.8rem; margin-bottom: 4px; }
+  .champion-label {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #ffd700;
+    margin-bottom: 4px;
+  }
+  .champion-name {
+    font-size: 1.3rem;
+    font-weight: 900;
+    color: #ffd700;
+  }
+
+  /* ── SCORE BAR ── */
+  .score-bar {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+    margin-bottom: -4px;
+  }
+  .score-tabs-note {
+    font-size: 0.68rem;
+    color: var(--muted);
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .score-display {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 40px;
+    padding: 7px 16px;
+  }
+  .score-label {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .score-val {
+    font-size: 1rem;
+    font-weight: 900;
+    min-width: 36px;
+    text-align: right;
+    background: linear-gradient(135deg, var(--purple), var(--blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .score-val.score-bump {
+    animation: scoreBump 0.3s ease;
+  }
+  @keyframes scoreBump {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.4); }
+    100% { transform: scale(1); }
+  }
+  .score-reset {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 2px 0 2px 8px;
+    border-left: 1px solid var(--border);
+    transition: color 0.15s;
+    letter-spacing: 0.3px;
+  }
+  .score-reset:hover { color: var(--pink); }
+  .score-toast {
+    position: absolute;
+    right: 10px;
+    top: -28px;
+    font-size: 1rem;
+    font-weight: 900;
+    color: #4ade80;
+    pointer-events: none;
+    white-space: nowrap;
+    animation: toastUp 1s ease forwards;
+  }
+  @keyframes toastUp {
+    0%   { opacity: 1; transform: translateY(0); }
+    70%  { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-36px); }
+  }
+
+  /* ── CONTROLS ── */
+  .controls {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .btn {
+    flex: 1;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    font-size: 0.95rem;
+    font-weight: 800;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-next {
+    background: linear-gradient(135deg, var(--purple), var(--blue));
+    color: #fff;
+    box-shadow: var(--glow-purple);
+  }
+  .btn-next:hover { opacity: 0.88; transform: scale(0.99); }
+  .btn-next:active { transform: scale(0.97); }
+
+  .btn-copy {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    flex: 0 0 auto;
+    padding: 14px 20px;
+  }
+  .btn-copy:hover { border-color: var(--purple); }
+  .btn-copy.copied { color: #4ade80; border-color: #4ade80; }
+
+  /* ── RED FLAGS ── */
+  .rf-flag-text {
+    font-size: clamp(1.1rem, 3vw, 1.5rem);
+    font-weight: 800;
+    line-height: 1.4;
+    color: var(--text);
+    margin-bottom: 22px;
+  }
+  .rf-votes {
+    display: flex;
+    gap: 10px;
+  }
+  .rf-btn {
+    flex: 1;
+    padding: 13px 10px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    font-weight: 800;
+    cursor: pointer;
+    border: 2px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    transition: all 0.2s;
+    line-height: 1.3;
+  }
+  .rf-btn:hover { border-color: var(--muted); }
+  .rf-btn.rf-bad {
+    border-color: var(--pink);
+    background: rgba(247,37,133,0.12);
+    color: var(--pink);
+    box-shadow: 0 0 14px rgba(247,37,133,0.25);
+  }
+  .rf-btn.rf-good {
+    border-color: #4ade80;
+    background: rgba(74,222,128,0.1);
+    color: #4ade80;
+    box-shadow: 0 0 14px rgba(74,222,128,0.2);
+  }
+
+  /* ── COUNTER ── */
+  .counter {
+    text-align: center;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 480px) {
+    .trivia-options { grid-template-columns: 1fr; }
+    .card { padding: 24px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================================================================
+     CONTENT ARRAYS — ADD YOUR CONTENT HERE
+     ================================================================
+
+  Each section below holds the content for one tab.
+  Follow the existing structure exactly. Remove examples and add yours!
+  ================================================================ -->
+
+<script>
+
+// ── TAB 1: WOULD YOU RATHER ─────────────────────────────────────
+// Each item: { a: "Option A", b: "Option B" }
+// ADD YOUR CONTENT HERE ↓
+const WOULD_YOU_RATHER = [
+  { a: "Have the ability to fly", b: "Be invisible whenever you want" },
+  { a: "Only eat pizza for the rest of your life", b: "Never eat pizza again" },
+  { a: "Know when you're going to die", b: "Know how you're going to die" },
+  { a: "Live without music", b: "Live without social media" },
+  { a: "Be famous but hated", b: "Be unknown but loved by those close to you" },
+  // ── Dating-themed Would You Rather ──
+  { a: "Date someone insanely attractive with zero ambition", b: "Date someone average-looking who's building an empire" },
+  { a: "Be in a situationship with someone local", b: "Be in a real relationship with someone long-distance" },
+  { a: "Date someone your friends love but your family hates", b: "Date someone your family loves but your friends hate" },
+  { a: "Always be the one who loves more", b: "Always be the one who cares less" },
+  { a: "Have the perfect relationship but keep it completely private", b: "Have a messy relationship but look perfect on social media" },
+  { a: "Date someone emotionally unavailable but financially stable", b: "Date someone emotionally intelligent but broke" },
+  { a: "Ghost someone after a situationship ends", b: "Have the 'what are we' talk and get rejected to your face" },
+  { a: "Find your soulmate but they live across the world", b: "Settle for someone good enough who lives nearby" },
+  { a: "Date someone who's a 10 in looks but a 4 in effort", b: "Date someone who's a 6 in looks but a 10 in effort" },
+  { a: "Know exactly how someone feels about you at all times", b: "Have no idea but the chemistry is electric" },
+  { a: "Be the main character in your own drama", b: "Be the supportive best friend in everyone else's story" },
+  { a: "Know everything your ex is up to right now", b: "Never think about your ex again for the rest of your life" },
+  { a: "Have your dream career with no love life", b: "Have your dream relationship but a mediocre career" },
+  { a: "Date someone who surprises you constantly but is unpredictable", b: "Date someone completely predictable but totally reliable" },
+  { a: "Have a perfect body but terrible style and taste", b: "Be effortlessly stylish but never fully happy with how you look" },
+];
+
+
+// ── TAB 2: FAMILY FEUD ──────────────────────────────────────────
+// Each item: { q: "Survey question", answers: ["Top answer", "2nd", ...] }
+// Answers reveal one at a time when tapped. Put them in rank order.
+// ADD YOUR CONTENT HERE ↓
+const FAMILY_FEUD = [
+  {
+    q: "Name something people check first thing in the morning.",
+    answers: ["Phone / social media", "Alarm / time", "Texts / notifications", "Email", "Weather"]
+  },
+  {
+    q: "Name something you'd find in a teenager's bedroom.",
+    answers: ["Phone / charger", "Clothes on the floor", "Posters", "Gaming console", "Snacks"]
+  },
+  {
+    q: "Name a reason someone might cancel a first date.",
+    answers: ["Got sick", "Cold feet / nerves", "Work emergency", "Bad weather", "Found something on their social media"]
+  },
+  {
+    q: "Name something people lie about on a first date.",
+    answers: ["Their job", "Their age", "Their height", "How many people they've dated", "What they're into"]
+  },
+  {
+    q: "Name something people always forget to do before leaving the house.",
+    answers: ["Their keys", "Their phone", "Turn off lights", "Lock the door", "Grab their wallet"]
+  },
+  {
+    q: "Name something women do right after a breakup.",
+    answers: ["Cry / call friends", "Change their hair", "Delete photos / unfollow", "Go out and party", "Eat their feelings"]
+  },
+  {
+    q: "Name a reason someone might stay in a bad relationship.",
+    answers: ["Fear of being alone", "Still love them", "Living together / finances", "Kids involved", "Hope they'll change"]
+  },
+  {
+    q: "Name something people do when they have a crush.",
+    answers: ["Stalk their social media", "Get nervous around them", "Text their friends about it", "Change how they dress", "Find excuses to be near them"]
+  },
+  {
+    q: "Name a sign that someone is interested in you.",
+    answers: ["They text first often", "Lots of eye contact", "They laugh at everything you say", "They remember small details", "They find excuses to touch you"]
+  },
+  {
+    q: "Name something people do to impress someone on a first date.",
+    answers: ["Dress up extra nice", "Pick a fancy restaurant", "Be funnier than usual", "Pretend to like things they don't", "Pay for everything"]
+  },
+  {
+    q: "Name a green flag in a new partner.",
+    answers: ["Consistent communication", "Introduces you to friends", "Respects your boundaries", "Checks in on you", "Makes real plans"]
+  },
+  {
+    q: "Name something that is an instant deal breaker on a date.",
+    answers: ["Rude to the server", "Talks about their ex", "On their phone the whole time", "Bad hygiene", "Way too arrogant"]
+  },
+  {
+    q: "Name something people lie about on their dating profile.",
+    answers: ["Their height", "Their age", "Their photos", "Their job", "What they're looking for"]
+  },
+  {
+    q: "Name a reason someone might ghost you after a good date.",
+    answers: ["Met someone else", "Got cold feet", "Not as interested as they seemed", "Talking to multiple people", "Personal issues they won't explain"]
+  },
+  {
+    q: "Name something women talk about with their friends after a first date.",
+    answers: ["Whether they liked him", "What he said or did", "If they'll see him again", "The red flags they noticed", "What they wore"]
+  },
+  {
+    q: "Name something that would make someone immediately more attractive.",
+    answers: ["Confidence", "A great smile", "Good hygiene", "Sense of humor", "Being kind to strangers"]
+  },
+  {
+    q: "Name a way people find out their partner is cheating.",
+    answers: ["Going through their phone", "A friend tells them", "Catching them in person", "Social media activity", "They confess themselves"]
+  },
+  {
+    q: "Name something people do when they're nervous on a date.",
+    answers: ["Talk way too much", "Laugh nervously", "Drink more than usual", "Fidget constantly", "Go completely quiet"]
+  },
+  {
+    q: "Name something people post on social media after a breakup.",
+    answers: ["Hot glow-up photos", "Vague sad captions", "Song lyrics", "Travel content", "Nothing — they go completely silent"]
+  },
+  {
+    q: "Name something women consider before accepting a second date.",
+    answers: ["How the convo flowed", "Whether he made effort", "Physical attraction", "If he was respectful", "Whether he paid or offered"]
+  },
+];
+
+
+// ── TAB 3: RELATIONSHIP & DATING QUESTIONS ──────────────────────
+// Each item: just a string — a question to read aloud.
+// ADD YOUR CONTENT HERE ↓
+const RELATIONSHIP = [
+  "Would you rather date someone super attractive with no ambition, or average-looking with huge goals?",
+  "What's the fastest way to lose your interest in someone?",
+  "Do you think people can truly change for a relationship?",
+  "Red flag or green flag: they still talk to their ex regularly?",
+  "What's one thing you need from a partner that most people don't talk about?",
+  // ── Dating-specific (catered to single women) ──
+  "What's your biggest ick on a first date — the one that immediately kills it for you?",
+  "Hot take: who should pay on the first date?",
+  "How long is too long to be in the 'talking stage' before you lose interest?",
+  "Be honest — have you ever been the villain in one of your situationships?",
+  "What's the bare minimum a man has to do for you to keep entertaining him?",
+  "Is there actually a difference between a man who's emotionally unavailable and one who's just not that into you?",
+  "At what point does 'going with the flow' become a red flag?",
+  "Would you date someone your close friends didn't like? Where's your line?",
+  "What's one thing women romanticize about dating that they really shouldn't?",
+  "Hot take: most relationship problems are just the result of choosing the wrong person — not communication issues.",
+  "Can you actually be friends with someone you have feelings for?",
+  "Is it giving soft launch era or full commitment? What's your preference?",
+  "What's one green flag that most people overlook?",
+  "Do you think people know on the first date whether someone has potential?",
+  "What's the difference between having standards and being too picky?",
+  "Have you ever stayed in something way longer than you should have — what kept you?",
+  "If a man is interested, will he always find a way — or is that mindset toxic?",
+  "What does 'I'm not looking for anything serious' actually mean to you?",
+  "Is breadcrumbing worse than getting ghosted? Defend your answer.",
+  "What's one habit that would make you immediately more attractive to a partner?",
+];
+
+
+// ── TAB 4: GET TO KNOW YOU ──────────────────────────────────────
+// Each item: just a question string.
+// ADD YOUR CONTENT HERE ↓
+const GET_TO_KNOW_YOU = [
+  "What's something about you that would surprise most people?",
+  "If you could have dinner with anyone — dead or alive — who would it be?",
+  "What's the most embarrassing thing that's happened to you this year?",
+  "What's a hill you'll die on that most people disagree with?",
+  "What's the best piece of advice you've ever received?",
+  "What's the most savage thing you've ever done after a breakup?",
+  "What's your love language — and do you actually receive it from the people in your life?",
+  "What's one thing you're way too old for but still do anyway?",
+  "If your personality was a movie genre, what would it be and why?",
+  "What's the most unhinged reason you've ever cut someone off?",
+  "What song could you listen to on repeat forever without ever getting tired of it?",
+  "What's your biggest non-negotiable in life right now — not just in dating?",
+  "What's one opinion you have that you're afraid to say out loud?",
+  "Who in your life would you call your villain origin story?",
+  "What's your toxic trait that you've fully accepted about yourself?",
+  "What era of your life are you currently in — and are you happy about it?",
+  "What do you wish you could go back and tell your younger self?",
+  "What's a compliment you've received that you still think about years later?",
+  "If your friends were writing your dating profile, what would they say?",
+  "What's something you used to be embarrassed about that you now fully own?",
+  "What's the weirdest thing you do when you're home alone?",
+  "What's a hobby or interest you have that most people wouldn't expect?",
+  "What's the last thing that made you genuinely laugh out loud?",
+  "What's one thing you're still working on becoming?",
+];
+
+
+// ── TAB 5: BRACKET CHALLENGE ────────────────────────────────────
+// Each item: { category: "Category Name", items: ["Item 1", ..., "Item 8"] }
+// Must have exactly 8 items. Chat votes to rank them!
+// ADD YOUR CONTENT HERE ↓
+const BRACKET = [
+  {
+    category: "Fast Food Restaurants",
+    items: ["Chick-fil-A", "McDonald's", "Chipotle", "Raising Cane's", "Whataburger", "Popeyes", "In-N-Out", "Taco Bell"]
+  },
+  {
+    category: "Best 2000s Movies",
+    items: ["Mean Girls", "The Dark Knight", "Superbad", "Step Brothers", "Twilight", "Avatar", "The Notebook", "Shrek 2"]
+  },
+  {
+    category: "Vacation Vibes",
+    items: ["Beach resort", "New York City", "Paris", "Cabin in the woods", "Tokyo", "Cruise ship", "Vegas", "All-inclusive Mexico"]
+  },
+  {
+    category: "Controversial Foods",
+    items: ["Pineapple on pizza", "Candy corn", "Mayonnaise", "Liver", "Spicy chips", "Circus peanuts", "Ranch on pizza", "Ketchup on eggs"]
+  },
+  {
+    category: "Reality TV Shows",
+    items: ["Love Island", "The Bachelor", "Survivor", "Big Brother", "Below Deck", "Real Housewives", "Vanderpump Rules", "Too Hot to Handle"]
+  },
+  // ── Dating / Women-focused brackets ──
+  {
+    category: "Most Attractive Feature on a Guy",
+    items: ["Arms & biceps", "Jawline", "Height", "Smile & teeth", "Eyes", "Back & shoulders", "Hands", "Chest"]
+  },
+  {
+    category: "Worst Red Flag in a Man",
+    items: ["Calls all his exes crazy", "Never apologizes", "Phone always face-down", "Love bombs then goes cold", "Won't put a label on it", "Rude to waiters", "Talks to his ex daily", "Ghosts and comes back"]
+  },
+  {
+    category: "Dream Guy Personality",
+    items: ["Funny & goofy", "Mysterious & quiet", "Ambitious & driven", "Caring & thoughtful", "Sporty & adventurous", "Artsy & creative", "Successful & established", "Nerdy & smart"]
+  },
+  {
+    category: "Best Date Night",
+    items: ["Fancy dinner out", "Cooking together at home", "Concert or live show", "Hiking or outdoors", "Movie night in", "Bowling / mini golf", "Wine tasting", "Spontaneous road trip"]
+  },
+  {
+    category: "Non-Negotiables in a Partner",
+    items: ["Emotional maturity", "Financial responsibility", "Sense of humor", "Family-oriented", "Ambition & drive", "Physical attraction", "Similar values", "Loyalty & honesty"]
+  },
+];
+
+
+// ── TAB 6: TRIVIA ───────────────────────────────────────────────
+// Each item: { q: "Question", options: ["A", "B", "C", "D"], answer: "Exact answer text" }
+// answer must match one of the options exactly.
+// ADD YOUR CONTENT HERE ↓
+const TRIVIA = [
+  {
+    q: "What is the most-followed account on TikTok?",
+    options: ["MrBeast", "Khaby Lame", "Charli D'Amelio", "Bella Poarch"],
+    answer: "Khaby Lame"
+  },
+  {
+    q: "How many hearts does an octopus have?",
+    options: ["1", "2", "3", "4"],
+    answer: "3"
+  },
+  {
+    q: "What year was Instagram launched?",
+    options: ["2008", "2009", "2010", "2012"],
+    answer: "2010"
+  },
+  {
+    q: "Which planet has the most moons?",
+    options: ["Jupiter", "Saturn", "Uranus", "Neptune"],
+    answer: "Saturn"
+  },
+  {
+    q: "What is the most-streamed song on Spotify of all time?",
+    options: ["Shape of You", "Blinding Lights", "Dance Monkey", "As It Was"],
+    answer: "Blinding Lights"
+  },
+  {
+    q: "How many bones are in the adult human body?",
+    options: ["196", "206", "216", "226"],
+    answer: "206"
+  },
+  {
+    q: "Which artist had the most Grammy wins as of 2024?",
+    options: ["Taylor Swift", "Jay-Z", "Adele", "Beyoncé"],
+    answer: "Beyoncé"
+  },
+  {
+    q: "What country did champagne originate from?",
+    options: ["Italy", "Spain", "France", "Germany"],
+    answer: "France"
+  },
+  {
+    q: "What year was the very first iPhone released?",
+    options: ["2005", "2006", "2007", "2008"],
+    answer: "2007"
+  },
+  {
+    q: "What does RSVP stand for?",
+    options: ["Respond Soon Via Post", "Répondez s'il vous plaît", "Reply So Very Promptly", "Respond Soon Very Please"],
+    answer: "Répondez s'il vous plaît"
+  },
+  {
+    q: "What year did Beyoncé release 'Lemonade'?",
+    options: ["2014", "2015", "2016", "2017"],
+    answer: "2016"
+  },
+  {
+    q: "What is the rarest blood type?",
+    options: ["O negative", "B negative", "A negative", "AB negative"],
+    answer: "AB negative"
+  },
+  {
+    q: "What does 'GRWM' stand for on TikTok?",
+    options: ["Get Real With Me", "Girls Rule With Makeup", "Get Ready With Me", "Growing Ready With Me"],
+    answer: "Get Ready With Me"
+  },
+  {
+    q: "Which of these is a real psychological term for obsessive romantic infatuation?",
+    options: ["Situationship syndrome", "Limerence", "Ghosting disorder", "Breadcrumb effect"],
+    answer: "Limerence"
+  },
+  {
+    q: "What is the capital city of Australia?",
+    options: ["Sydney", "Melbourne", "Brisbane", "Canberra"],
+    answer: "Canberra"
+  },
+  {
+    q: "Approximately how many languages are spoken in the world?",
+    options: ["About 1,000", "About 3,000", "About 5,000", "Over 7,000"],
+    answer: "Over 7,000"
+  },
+  {
+    q: "How long does it take the Moon to orbit Earth?",
+    options: ["7 days", "14 days", "27 days", "30 days"],
+    answer: "27 days"
+  },
+  {
+    q: "Which dog breed became the most popular in the US in 2022, ending the Lab's 31-year streak?",
+    options: ["Golden Retriever", "German Shepherd", "French Bulldog", "Dachshund"],
+    answer: "French Bulldog"
+  },
+  {
+    q: "What color do you get when you mix red and blue?",
+    options: ["Orange", "Brown", "Green", "Purple"],
+    answer: "Purple"
+  },
+  {
+    q: "Which planet has a day longer than its year?",
+    options: ["Mercury", "Mars", "Venus", "Neptune"],
+    answer: "Venus"
+  },
+];
+
+
+// ── TAB 7: TRUE OR FALSE ────────────────────────────────────────
+// Each item: { statement: "...", answer: true or false, fact: "Optional fun fact" }
+// ADD YOUR CONTENT HERE ↓
+const TRUE_OR_FALSE = [
+  {
+    statement: "Humans share 50% of their DNA with bananas.",
+    answer: true,
+    fact: "We share about 60% of our DNA with bananas — life is wild."
+  },
+  {
+    statement: "Lightning never strikes the same place twice.",
+    answer: false,
+    fact: "Lightning absolutely strikes the same place multiple times. The Empire State Building gets hit ~100x per year."
+  },
+  {
+    statement: "A group of flamingos is called a flamboyance.",
+    answer: true,
+    fact: "A flamboyance of flamingos. Scientists really understood the assignment."
+  },
+  {
+    statement: "Goldfish have a 3-second memory.",
+    answer: false,
+    fact: "Goldfish can actually remember things for months. The 3-second myth is totally made up."
+  },
+  {
+    statement: "The Great Wall of China is visible from space with the naked eye.",
+    answer: false,
+    fact: "Astronauts have confirmed it's too narrow to see from orbit without aid. Still incredible though."
+  },
+  {
+    statement: "Cleopatra lived closer in time to the Moon landing than to the construction of the Great Pyramid.",
+    answer: true,
+    fact: "The pyramids were built ~2560 BC. Cleopatra died ~30 BC. The Moon landing was 1969 AD. She's nearly 500 years closer to us than to the pyramids."
+  },
+  {
+    statement: "Honey never expires.",
+    answer: true,
+    fact: "Archaeologists have found 3,000-year-old honey in Egyptian tombs that was still perfectly edible. The low moisture and acidity make it last forever."
+  },
+  {
+    statement: "Humans are the only animals that blush.",
+    answer: true,
+    fact: "Charles Darwin called blushing 'the most peculiar and most human of all expressions.' No other animal does it."
+  },
+  {
+    statement: "The Eiffel Tower grows taller in summer.",
+    answer: true,
+    fact: "Heat causes the iron to expand — the tower can grow up to 6 inches (15 cm) taller on the hottest days."
+  },
+  {
+    statement: "Crying in space looks the same as crying on Earth.",
+    answer: false,
+    fact: "Without gravity, tears don't fall — they pool into a watery dome on your eye. Astronaut Chris Hadfield demonstrated this live from the ISS."
+  },
+  {
+    statement: "A group of crows is called a murder.",
+    answer: true,
+    fact: "And a group of cats is called a clowder. A group of flamingos is a flamboyance. Animal collective nouns go hard."
+  },
+  {
+    statement: "Butterflies taste with their feet.",
+    answer: true,
+    fact: "They have taste sensors called chemoreceptors on their legs, so they instantly know if something is edible just by landing on it."
+  },
+  {
+    statement: "Penguins propose to their mates with pebbles.",
+    answer: true,
+    fact: "Male Gentoo penguins search for the perfect pebble and present it to their potential mate. If she accepts, they're bonded for life."
+  },
+  {
+    statement: "You can get a sunburn on a cloudy day.",
+    answer: true,
+    fact: "Up to 80% of UV rays pass right through clouds. Overcast sky does not mean safe skin."
+  },
+  {
+    statement: "Elephants are the only animal that physically cannot jump.",
+    answer: false,
+    fact: "Hippos, rhinos, and sloths also can't jump. Elephants are the largest land animal that can't, but they're far from alone."
+  },
+  {
+    statement: "Octopuses have blue blood.",
+    answer: true,
+    fact: "Their blood contains copper-based hemocyanin instead of iron-based hemoglobin, which makes it blue. Also they have three hearts."
+  },
+  {
+    statement: "The average person falls in love seven times before getting married.",
+    answer: false,
+    fact: "Most research suggests people fall in love 3 to 5 times on average — and 'love' is notoriously hard to define scientifically anyway."
+  },
+  {
+    statement: "Soulmates are a scientifically recognized concept.",
+    answer: false,
+    fact: "Zero peer-reviewed evidence. That said, attachment science does show compatibility and shared values are real predictors of long-term relationship success."
+  },
+  {
+    statement: "A day on Venus is longer than a year on Venus.",
+    answer: true,
+    fact: "Venus rotates so slowly it takes 243 Earth days to spin once, but only 225 Earth days to orbit the Sun. Wild planet."
+  },
+  {
+    statement: "Your nose can detect over a trillion different smells.",
+    answer: true,
+    fact: "A 2014 Science study found humans can distinguish at least 1 trillion odors — far more than the 10,000 that was previously assumed."
+  },
+];
+
+// ── TAB 8: RED FLAGS 🚩 ─────────────────────────────────────────
+// Each item: { flag: "The red flag statement" }
+// Chat votes: Deal Breaker or I'd Still Date Him
+// ADD YOUR CONTENT HERE ↓
+const RED_FLAGS = [
+  { flag: "He texts back in 3-5 business days — but when he does, it's always just 'wyd'" },
+  { flag: "His only personality trait is the gym" },
+  { flag: "He calls every single one of his exes crazy" },
+  { flag: "He says 'I don't really do labels' but acts like your boyfriend" },
+  { flag: "He love bombs you the first two weeks then completely pulls back" },
+  { flag: "His phone is always face-down and he gets weird if you're near it" },
+  { flag: "He's rude to waiters, cashiers, and anyone in service" },
+  { flag: "He still talks to his ex daily and says 'it's not like that'" },
+  { flag: "He's 32 and has never been in a relationship longer than 3 months" },
+  { flag: "He ghosts you for a week then comes back like nothing happened" },
+  { flag: "His friends have never heard your name after 2 months of dating" },
+  { flag: "He makes you feel needy for wanting consistent communication" },
+  { flag: "He never apologizes — ever. Not once." },
+  { flag: "He's jealous of your guy friends but has 500 girls in his DMs" },
+  { flag: "He says 'I'm not looking for anything serious' six months in" },
+  { flag: "He brings up his ex in conversation at least once every time you hang out" },
+  { flag: "He makes plans and cancels last minute — consistently" },
+  { flag: "He can't hold a stable job and it's always someone else's fault" },
+  { flag: "He's super charming in public but dismissive of you in private" },
+  { flag: "He says 'you're too sensitive' every time you bring up how he made you feel" },
+];
+
+
+// ── APP STATE ────────────────────────────────────────────────────
+let currentTab = 0;
+let currentItem = null;
+let seenIndices  = {};
+let bracketState = null;
+let feudStrikes  = 0;
+let score        = 0;
+
+const TABS = [
+  { id: 'wyr',          label: '🔥 Would You Rather',    data: WOULD_YOU_RATHER,   type: 'wyr'      },
+  { id: 'feud',         label: '🎯 Family Feud',          data: FAMILY_FEUD,         type: 'feud'     },
+  { id: 'relationship', label: '💘 Relationship',          data: RELATIONSHIP,        type: 'simple'   },
+  { id: 'gtkyu',        label: '🙋 Get To Know You',      data: GET_TO_KNOW_YOU,     type: 'simple'   },
+  { id: 'bracket',      label: '🏆 Bracket Challenge',    data: BRACKET,             type: 'bracket'  },
+  { id: 'trivia',       label: '🧠 Trivia',               data: TRIVIA,              type: 'trivia'   },
+  { id: 'tof',          label: '✅ True or False',        data: TRUE_OR_FALSE,       type: 'tof'      },
+  { id: 'redflags',     label: '🚩 Red Flags',            data: RED_FLAGS,           type: 'redflag'  },
+];
+
+function getRandom(tabIndex) {
+  const tab = TABS[tabIndex];
+  if (!tab.data.length) return null;
+  if (!seenIndices[tabIndex]) seenIndices[tabIndex] = [];
+  let pool = [...Array(tab.data.length).keys()].filter(i => !seenIndices[tabIndex].includes(i));
+  if (!pool.length) { seenIndices[tabIndex] = []; pool = [...Array(tab.data.length).keys()]; }
+  const idx = pool[Math.floor(Math.random() * pool.length)];
+  seenIndices[tabIndex].push(idx);
+  return { item: tab.data[idx], index: idx };
+}
+
+function getItemText(tabIndex, item) {
+  const type = TABS[tabIndex].type;
+  if (type === 'wyr')     return `Would you rather...\n\n${item.a}\n\n— OR —\n\n${item.b}`;
+  if (type === 'feud')    return `Family Feud: ${item.q}\n\nAnswers: ${item.answers.join(', ')}`;
+  if (type === 'simple')  return item;
+  if (type === 'trivia')  return `Trivia: ${item.q}\n\nOptions: ${item.options.join(' / ')}\n\nAnswer: ${item.answer}`;
+  if (type === 'bracket') return `Bracket — ${item.category}:\n${item.items.map((x,i) => `${i+1}. ${x}`).join('\n')}`;
+  if (type === 'tof')     return `True or False: ${item.statement}\n\nAnswer: ${item.answer ? 'TRUE' : 'FALSE'}. ${item.fact || ''}`;
+  if (type === 'redflag') return `🚩 Red Flag: ${item.flag}`;
+  return '';
+}
+
+// ── RENDER CARD ──────────────────────────────────────────────────
+function renderCard(item, tabIndex, flash = true) {
+  const card = document.getElementById('card');
+  const type = TABS[tabIndex].type;
+
+  if (flash) { card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash'); }
+
+  if (!item) {
+    card.innerHTML = `<p class="card-empty">No content yet — add your items above!</p>`;
+    return;
+  }
+
+  if (type === 'wyr') {
+    card.innerHTML = `
+      <div class="card-label">Would You Rather</div>
+      <div class="wyr-options">
+        <div class="wyr-option a">${item.a}</div>
+        <div class="wyr-divider">— OR —</div>
+        <div class="wyr-option b">${item.b}</div>
+      </div>`;
+    return;
+  }
+
+  if (type === 'feud') {
+    feudStrikes = 0;
+    const answerHTML = item.answers.map((a, i) => `
+      <div class="feud-answer" id="feudAns${i}">
+        <span class="feud-num">${i + 1}.</span>
+        <span class="feud-text">${a}</span>
+      </div>`).join('');
+    card.innerHTML = `
+      <div class="card-label">Family Feud</div>
+      <div class="card-text">${item.q}</div>
+      <div class="feud-answers">${answerHTML}</div>
+      <div class="feud-input-row">
+        <input class="feud-input" id="feudInput" type="text" placeholder="Type your guess…" autocomplete="off"
+          onkeydown="if(event.key==='Enter')submitFeudGuess()" />
+        <button class="feud-submit" onclick="submitFeudGuess()">Guess</button>
+      </div>
+      <div class="feud-strikes">
+        <span class="feud-strike-label">Strikes</span>
+        <span class="feud-strike-dot" id="feud-s0">⬜</span>
+        <span class="feud-strike-dot" id="feud-s1">⬜</span>
+        <span class="feud-strike-dot" id="feud-s2">⬜</span>
+      </div>
+      <button class="feud-reveal-all" id="feudRevealAll" onclick="revealAllFeud()">
+        👀 Reveal Remaining Answers
+      </button>`;
+    setTimeout(() => document.getElementById('feudInput')?.focus(), 50);
+    return;
+  }
+
+  if (type === 'simple') {
+    const label = tabIndex === 2 ? 'Relationship & Dating' : 'Get To Know You';
+    card.innerHTML = `
+      <div class="card-label">${label}</div>
+      <div class="card-text">${item}</div>`;
+    return;
+  }
+
+  if (type === 'trivia') {
+    const letters = ['A', 'B', 'C', 'D'];
+    const optsHTML = item.options.map((o, i) => `
+      <button class="trivia-opt" onclick="checkTrivia(this, '${escHtml(o)}', '${escHtml(item.answer)}')">
+        <span class="trivia-letter">${letters[i]}</span>${o}
+      </button>`).join('');
+    card.innerHTML = `
+      <div class="card-label">Trivia</div>
+      <div class="card-text">${item.q}</div>
+      <div class="trivia-options">${optsHTML}</div>
+      <div class="reveal-answer" id="triviaReveal">
+        <div class="ans-label">Answer</div>
+        <div class="ans-text" id="triviaAns"></div>
+      </div>`;
+    return;
+  }
+
+  if (type === 'bracket') {
+    initBracket(item);
+    renderBracketUI();
+    return;
+  }
+
+  if (type === 'redflag') {
+    card.innerHTML = `
+      <div class="card-label">🚩 Red Flag or Nah?</div>
+      <div class="rf-flag-text">${item.flag}</div>
+      <div class="rf-votes">
+        <button class="rf-btn" id="rfBad"  onclick="voteRedFlag('bad')">🚩 Deal Breaker</button>
+        <button class="rf-btn" id="rfGood" onclick="voteRedFlag('good')">💀 I'd Still Date Him</button>
+      </div>`;
+    return;
+  }
+
+  if (type === 'tof') {
+    card.innerHTML = `
+      <div class="card-label">True or False</div>
+      <div class="card-text">${item.statement}</div>
+      <div class="reveal-answer" id="tofReveal">
+        <div class="ans-label">${item.answer ? '✅ TRUE' : '❌ FALSE'}</div>
+        <div class="ans-text">${item.fact || ''}</div>
+      </div>
+      <button class="btn btn-copy" style="margin-top:18px;flex:none;width:100%;" onclick="toggleTof()">Reveal Answer</button>`;
+    return;
+  }
+}
+
+// ── INTERACTION HELPERS ──────────────────────────────────────────
+
+// Fuzzy matching for Family Feud guesses
+function levenshtein(a, b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  const dp = Array.from({length: a.length + 1}, (_, i) => [i]);
+  for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++)
+      dp[i][j] = a[i-1] === b[j-1] ? dp[i-1][j-1]
+        : 1 + Math.min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]);
+  return dp[a.length][b.length];
+}
+
+function feudNorm(s) {
+  return s.toLowerCase().replace(/[\/\-&,]/g, ' ').replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+function isFeudMatch(guess, answer) {
+  const g = feudNorm(guess);
+  const a = feudNorm(answer);
+  if (!g) return false;
+  if (g === a) return true;
+  if (a.includes(g) || g.includes(a)) return true;
+
+  const stop = new Set(['the','a','an','and','or','but','in','on','at','to','for','of','with','is','it','their','they','you','your']);
+  const gWords = g.split(' ').filter(w => w.length >= 3 && !stop.has(w));
+  const aWords = a.split(' ').filter(w => w.length >= 3 && !stop.has(w));
+
+  for (const gw of gWords) {
+    for (const aw of aWords) {
+      if (gw === aw) return true;
+      const maxDist = gw.length >= 7 ? 2 : gw.length >= 4 ? 1 : 0;
+      if (maxDist > 0 && levenshtein(gw, aw) <= maxDist) return true;
+    }
+  }
+
+  if (g.length <= 12 && a.length <= 20) {
+    if (levenshtein(g, a) <= Math.floor(Math.min(g.length, a.length) * 0.3)) return true;
+  }
+  return false;
+}
+
+function submitFeudGuess() {
+  const input = document.getElementById('feudInput');
+  if (!input) return;
+  const guess = input.value.trim();
+  if (!guess) return;
+  input.value = '';
+
+  const unrevealed = [...document.querySelectorAll('.feud-answer:not(.revealed)')];
+  let matched = false;
+  unrevealed.forEach(el => {
+    if (isFeudMatch(guess, el.querySelector('.feud-text').textContent)) {
+      el.classList.add('revealed');
+      matched = true;
+      const rank = parseInt(el.id.replace('feudAns', ''));
+      addScore(Math.max(20, 100 - rank * 20));
+    }
+  });
+
+  if (matched) {
+    input.classList.add('feud-right');
+    setTimeout(() => input.classList.remove('feud-right'), 500);
+    // Auto-reveal button if all found
+    if (!document.querySelectorAll('.feud-answer:not(.revealed)').length) {
+      const btn = document.getElementById('feudRevealAll');
+      if (btn) btn.style.display = 'none';
+    }
+  } else {
+    feudStrikes = Math.min(feudStrikes + 1, 3);
+    ['feud-s0','feud-s1','feud-s2'].forEach((id, i) => {
+      const dot = document.getElementById(id);
+      if (dot) dot.textContent = i < feudStrikes ? '❌' : '⬜';
+    });
+    if (feudStrikes >= 3) {
+      const btn = document.getElementById('feudRevealAll');
+      if (btn) btn.classList.add('show');
+    }
+    input.classList.add('feud-wrong');
+    setTimeout(() => input.classList.remove('feud-wrong'), 450);
+  }
+  input.focus();
+}
+
+function revealAllFeud() {
+  document.querySelectorAll('.feud-answer').forEach(el => el.classList.add('revealed'));
+}
+
+function checkTrivia(btn, choice, answer) {
+  const allBtns = document.querySelectorAll('.trivia-opt');
+  allBtns.forEach(b => { b.classList.add('disabled'); b.onclick = null; });
+  if (choice === answer) {
+    btn.classList.add('correct');
+    addScore(100);
+  } else {
+    btn.classList.add('wrong');
+    allBtns.forEach(b => { if (b.textContent.includes(answer)) b.classList.add('correct'); });
+  }
+  const reveal = document.getElementById('triviaReveal');
+  const ansEl  = document.getElementById('triviaAns');
+  if (reveal && ansEl) { ansEl.textContent = answer; reveal.classList.add('show'); }
+}
+
+function initBracket(item) {
+  bracketState = {
+    category: item.category,
+    rounds: [
+      [
+        { items: [item.items[0], item.items[1]], winner: null },
+        { items: [item.items[2], item.items[3]], winner: null },
+        { items: [item.items[4], item.items[5]], winner: null },
+        { items: [item.items[6], item.items[7]], winner: null },
+      ],
+      [
+        { items: [null, null], winner: null },
+        { items: [null, null], winner: null },
+      ],
+      [
+        { items: [null, null], winner: null },
+      ],
+    ],
+    champion: null,
+  };
+}
+
+function pickWinner(roundIdx, matchIdx, slot) {
+  const match = bracketState.rounds[roundIdx][matchIdx];
+  if (match.winner !== null) return;
+  const choice = match.items[slot];
+  match.winner = choice;
+  if (roundIdx === 0) {
+    bracketState.rounds[1][Math.floor(matchIdx / 2)].items[matchIdx % 2] = choice;
+  } else if (roundIdx === 1) {
+    bracketState.rounds[2][0].items[matchIdx] = choice;
+  } else if (roundIdx === 2) {
+    bracketState.champion = choice;
+  }
+  renderBracketUI();
+}
+
+function canPlayMatch(roundIdx, matchIdx) {
+  if (roundIdx === 0) return true;
+  if (roundIdx === 1) {
+    const base = matchIdx * 2;
+    return !!(bracketState.rounds[0][base].winner && bracketState.rounds[0][base + 1].winner);
+  }
+  return !!(bracketState.rounds[1][0].winner && bracketState.rounds[1][1].winner);
+}
+
+function renderBracketUI() {
+  const card = document.getElementById('card');
+  const { category, rounds, champion } = bracketState;
+  const roundNames  = ['Round 1', 'Semifinals', 'Championship'];
+  const roundEmojis = ['🎯', '⚡', '🏆'];
+
+  let html = `<div class="card-label">Bracket Challenge</div>
+<div class="bracket-category">${category}</div>`;
+
+  rounds.forEach((round, rIdx) => {
+    html += `<div class="bracket-round-label"><span>${roundEmojis[rIdx]} ${roundNames[rIdx]}</span></div>`;
+    round.forEach((match, mIdx) => {
+      const playable = canPlayMatch(rIdx, mIdx);
+      [0, 1].forEach(() => {}); // just to keep scope clean
+      const optClass = (slot) => {
+        const item = match.items[slot];
+        if (!item || !playable) return 'bracket-opt br-locked';
+        if (match.winner === null)  return 'bracket-opt';
+        if (item === match.winner)  return rIdx === 2 ? 'bracket-opt br-champion' : 'bracket-opt br-winner';
+        return 'bracket-opt br-loser';
+      };
+      const onclick = (slot) => {
+        if (!match.items[slot] || !playable || match.winner !== null) return '';
+        return `onclick="pickWinner(${rIdx},${mIdx},${slot})"`;
+      };
+      html += `<div class="bracket-matchup">
+        <button class="${optClass(0)}" ${onclick(0)}>${match.items[0] || '?'}</button>
+        <div class="bracket-vs">VS</div>
+        <button class="${optClass(1)}" ${onclick(1)}>${match.items[1] || '?'}</button>
+      </div>`;
+    });
+  });
+
+  if (champion) {
+    html += `<div class="champion-banner">
+      <div class="champion-crown">🏆</div>
+      <div class="champion-label">Champion</div>
+      <div class="champion-name">${champion}</div>
+    </div>`;
+  }
+
+  card.innerHTML = html;
+}
+
+// ── SCORING ──────────────────────────────────────────────────────
+function addScore(pts) {
+  score += pts;
+  const val = document.getElementById('scoreVal');
+  if (!val) return;
+  val.textContent = score.toLocaleString();
+  val.classList.remove('score-bump');
+  void val.offsetWidth;
+  val.classList.add('score-bump');
+  const bar = document.getElementById('scoreBar');
+  if (bar && pts > 0) {
+    const toast = document.createElement('div');
+    toast.className = 'score-toast';
+    toast.textContent = `+${pts}`;
+    bar.appendChild(toast);
+    setTimeout(() => toast.remove(), 1000);
+  }
+}
+
+function resetScore() {
+  score = 0;
+  const val = document.getElementById('scoreVal');
+  if (val) val.textContent = '0';
+}
+
+function voteRedFlag(choice) {
+  const bad  = document.getElementById('rfBad');
+  const good = document.getElementById('rfGood');
+  if (!bad || !good) return;
+  bad.classList.remove('rf-bad');
+  good.classList.remove('rf-good');
+  if (choice === 'bad')  bad.classList.add('rf-bad');
+  if (choice === 'good') good.classList.add('rf-good');
+}
+
+function toggleTof() {
+  const reveal = document.getElementById('tofReveal');
+  if (reveal) reveal.classList.toggle('show');
+}
+
+function escHtml(str) {
+  return str.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+// ── NEXT ─────────────────────────────────────────────────────────
+function next() {
+  const result = getRandom(currentTab);
+  currentItem = result ? result.item : null;
+  renderCard(currentItem, currentTab, true);
+  updateCounter();
+}
+
+// ── COPY ─────────────────────────────────────────────────────────
+function copy() {
+  if (!currentItem) return;
+  const text = getItemText(currentTab, currentItem);
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '📋 Copy'; btn.classList.remove('copied'); }, 1600);
+  }).catch(() => {});
+}
+
+// ── SWITCH TAB ───────────────────────────────────────────────────
+function switchTab(index) {
+  currentTab = index;
+  currentItem = null;
+  bracketState = null;
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === index));
+  const card = document.getElementById('card');
+  card.innerHTML = `<p class="card-empty">Hit <strong>Next</strong> to load a card!</p>`;
+  updateCounter();
+}
+
+function updateCounter() {
+  const tab = TABS[currentTab];
+  const seen = (seenIndices[currentTab] || []).length;
+  document.getElementById('counter').textContent = `${seen} / ${tab.data.length} seen this session`;
+}
+
+// ── INIT ─────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  const tabBar = document.getElementById('tabBar');
+  TABS.forEach((tab, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (i === 0 ? ' active' : '');
+    btn.textContent = tab.label;
+    btn.onclick = () => switchTab(i);
+    tabBar.appendChild(btn);
+  });
+  switchTab(0);
+});
+</script>
+
+<!-- ── HTML ─────────────────────────────────────────────────────── -->
+<header>
+  <h1>🎮 TikTok Live Games</h1>
+  <p>Live stream entertainment — tap Next to play</p>
+</header>
+
+<div class="tab-scroll">
+  <div class="tabs" id="tabBar"></div>
+</div>
+
+<main>
+  <div class="card" id="card">
+    <p class="card-empty">Hit <strong>Next</strong> to load a card!</p>
+  </div>
+
+  <div class="score-bar" id="scoreBar">
+    <span class="score-tabs-note">Trivia &amp; Family Feud earn points</span>
+    <div class="score-display">
+      <span class="score-label">Score</span>
+      <span class="score-val" id="scoreVal">0</span>
+      <button class="score-reset" onclick="resetScore()">Reset</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-next" onclick="next()">⚡ Next</button>
+    <button class="btn btn-copy" id="copyBtn" onclick="copy()">📋 Copy</button>
+  </div>
+
+  <div class="counter" id="counter"></div>
+</main>
+
+</body>
+</html>
